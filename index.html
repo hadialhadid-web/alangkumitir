@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Toko Delivery</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Figtree:wght@400;600&amp;display=swap">
+<style>
+
+:root{color-scheme:light;--bg:#f2f4ef;--card:#fff;--ink:#14201a;--mute:#66736b;--pine:#0f4d37;--lime:#c8f169;--line:#dde3da;--hot:#d9481c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1713;--card:#18231d;--ink:#eef4ee;--mute:#9aaba0;--pine:#2c7a5a;--line:#2b3a31;--hot:#ff8a5c}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,sans-serif;padding-bottom:90px}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:99px;padding:10px 18px;background:var(--pine);color:#fff;font-weight:600}
+button.alt{background:var(--line);color:var(--ink)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:4px 0 10px}
+header{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 4vw 10px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px)}
+header b{font:800 1.3rem 'Bricolage Grotesque';white-space:nowrap}header input{margin:0;border-radius:99px}
+main{max-width:1100px;margin:auto;padding:0 4vw}
+.hero{background:var(--pine);color:#fff;border-radius:32px;padding:clamp(24px,6vw,64px);margin:12px 0}
+.hero h1{font-size:clamp(2.3rem,8vw,5rem);max-width:11ch;margin-bottom:16px}.hero button{background:var(--lime);color:#14201a}
+#status{display:inline-block;background:var(--card);color:var(--ink);border-radius:99px;padding:4px 14px;margin-bottom:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.chips button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.item{background:var(--card);border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pic{aspect-ratio:1;border-radius:18px;background:var(--line) center/cover;display:grid;place-items:center;font-size:4rem}
+.item h3{font-size:1.1rem}.price{font-weight:600;color:var(--hot);flex:1}
+.sk{height:250px;border-radius:24px;background:linear-gradient(100deg,var(--line) 30%,var(--card) 50%,var(--line) 70%) 0/300% 100%;animation:sk 1.2s infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+dialog{margin:auto auto 0;width:min(560px,100%);max-width:100%;max-height:88vh;border:0;border-radius:28px 28px 0 0;padding:22px;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0008}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;display:grid;gap:8px;justify-items:end}
+.fab>button{box-shadow:0 8px 24px #0004}#fabMenu{display:none;gap:8px;justify-items:end}#fabMenu.on{display:grid}
+#toast{position:fixed;left:50%;top:80px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;z-index:30}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}.pre{white-space:pre-line}a{color:inherit}.chips a{align-self:center;padding:8px}
+.bar{height:12px;border-radius:9px;background:var(--pine);margin:2px 0 8px}
+.banner{margin:10px 0}.banner img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero{border-radius:22px;padding:clamp(18px,4vw,36px)}.hero h1{font-size:clamp(1.7rem,5vw,3rem);max-width:18ch}
+@media(max-width:600px){header{gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}header b{font-size:1rem;max-width:40vw;overflow:hidden;text-overflow:ellipsis}header input{padding:8px 12px;min-width:0}main{padding:0 12px}.banner img{max-height:180px}#status{margin-bottom:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.item{cursor:pointer}.detail .pic{aspect-ratio:4/3;max-height:40vh;width:100%;background-size:contain;background-repeat:no-repeat;margin:12px 0}
+.detail .act{display:flex;gap:8px;position:sticky;bottom:-22px;background:var(--card);padding:10px 0}.detail .act button{flex:1}
+</style>
+</head>
+<body>
+<header><b id="brand">Toko Delivery</b><input id="q" type="search" placeholder="Cari produk" aria-label="Cari produk"></header>
+<main>
+<section class="hero"><span id="status">Memuat jam buka</span><h1>Belanja dari rumah, pesan lewat WhatsApp</h1><button id="shop">Lihat produk</button></section>
+<nav class="chips" id="chips"></nav>
+<div class="grid" id="grid"></div>
+</main>
+<div class="fab"><div id="fabMenu"><button id="bWa">Chat WhatsApp</button><button id="bTop" class="alt">Ke atas</button></div><button id="bCart">Keranjang (<span id="count">0</span>)</button><button id="bMore" aria-label="Menu cepat">+</button></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg" data-lenis-prevent="true"><button class="alt" id="x">Tutup</button><div id="body"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+// ===== UBAH DATA TOKO DI SINI =====
+var SHEET_URL=''; // URL Web App Google Apps Script (pencatat pesanan + email)
+var DATA={set:{name:'Toko Delivery',wa:'6281210257764',open:'08:00',close:'20:00',off:'',lat:-7.70155,lng:110.368524,min:9000,km:2500,
+banner:'', // contoh: 'banner.jpg' (unggah ke repo yang sama)
+bank:'Isi nama bank, nomor rekening, dan nama pemilik',qris:''},
+products:[
+// img: emoji atau nama file foto, mis. 'beras.jpg'. vars: 'Nama:tambahan harga'
+{id:1,name:'Beras 5 kg',cat:'Sembako',price:75000,img:'🍚',vars:'',deskripsi:'Beras putih kemasan 5 kg.'},
+{id:2,name:'Minyak goreng',cat:'Sembako',price:18000,img:'🛢️',vars:'1 L:0, 2 L:17000',deskripsi:''},
+{id:3,name:'Kopi bubuk',cat:'Minuman',price:15000,img:'☕',vars:'',deskripsi:''},
+{id:4,name:'Keripik singkong',cat:'Camilan',price:12000,img:'🍠',vars:'Original:0, Balado:1000',deskripsi:''}
+]};
+var $=function(i){return document.getElementById(i)},D=DATA,cat='Semua',ship=0,geo=null,opened=false;
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var cart=load('cart',[]);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function rp(n){return'Rp'+Math.round(n).toLocaleString('id-ID')}
+function toast(t){$('toast').textContent=t;if(window.gsap)gsap.fromTo('#toast',{opacity:1},{opacity:0,delay:2,duration:.4});else{$('toast').style.opacity=1;setTimeout(function(){$('toast').style.opacity=0},2000)}}
+function isOpen(){var s=DATA.set,n=new Date(),t=n.toTimeString().slice(0,5),d=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);return s.off.indexOf(d)<0&&t>=s.open&&t<s.close}
+function pic(p){return /\.(jpe?g|png|webp)$|^https:/i.test(p.img)?'<div class="pic" style="background-image:url(\''+esc(encodeURI(p.img))+'\')"></div>':'<div class="pic">'+esc(p.img)+'</div>'}
+function grid(){var q=$('q').value.toLowerCase(),l=D.products.filter(function(p){return(cat==='Semua'||p.cat===cat)&&p.name.toLowerCase().indexOf(q)>-1});
+$('grid').innerHTML=l.map(function(p){return'<article class="item" data-id="'+p.id+'">'+pic(p)+'<h3>'+esc(p.name)+'</h3><div class="price">'+rp(p.price)+'</div><button>Lihat &amp; pesan</button></article>'}).join('')||'<p>Produk tidak ditemukan. Coba kata kunci lain.</p>'}
+function render(){var s=D.set;if(s.banner&&!document.querySelector('.banner')){var h=document.querySelector('.hero');h.insertAdjacentHTML('beforebegin','<section class="banner"><img src="'+esc(s.banner)+'" alt="Banner toko"></section>');h.replaceWith($('status'))}$('brand').textContent=document.title=s.name;$('status').textContent=(opened?'Buka ':'Tutup, buka ')+s.open+' - '+s.close;
+$('chips').innerHTML=['Semua'].concat(D.products.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i})).map(function(c){return'<button class="'+(c===cat?'':'alt')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'}).join('');grid();count()}
+function count(){$('count').textContent=cart.reduce(function(a,c){return a+c.q},0);save('cart',cart)}
+function open_(h){$('body').innerHTML=h;if(!$('dlg').open){$('dlg').showModal();if(window.lenis)lenis.stop();if(window.Motion)Motion.animate('#dlg',{y:[120,0],opacity:[0,1]},{duration:.35})}}
+$('dlg').addEventListener('close',function(){if(window.lenis)lenis.start()});
+function add(p,label,extra){var k=p.id+label,c=cart.filter(function(x){return x.k===k})[0];if(c)c.q++;else cart.push({k:k,id:p.id,v:label,n:p.name+(label?' ('+label+')':''),p:p.price+extra,q:1});count();toast('Masuk keranjang');if(window.gsap)gsap.fromTo('#bCart',{scale:1.25},{scale:1,ease:'elastic.out(1,.4)',duration:.8})}
+function detail(id){var p=D.products.filter(function(x){return x.id==id})[0];if(!p)return;
+var v=p.vars?p.vars.split(',').map(function(t){var a=t.split(':'),x=+a[1]||0;return'<option value="'+esc(a[0].trim())+'" data-x="'+x+'">'+esc(a[0].trim())+' - '+rp(p.price+x)+'</option>'}).join(''):'';
+open_('<div class="detail" data-id="'+p.id+'">'+pic(p)+'<small>'+esc(p.cat)+'</small><h2>'+esc(p.name)+'</h2><p class="price" id="dprice"></p>'+(p.deskripsi?'<p class="pre">'+esc(p.deskripsi)+'</p>':'')+(v?'<label>Varian<select id="dvar">'+v+'</select></label>':'')+'<label>Jumlah<input id="dqty" type="number" inputmode="numeric" min="1" max="999" value="1"></label><div class="act"><button class="alt" data-act="add">+ Keranjang</button><button data-act="order">Pesan sekarang</button></div></div>');price()}
+function picked(){var p=D.products.filter(function(x){return x.id==document.querySelector('.detail').dataset.id})[0],o=$('dvar')&&$('dvar').selectedOptions[0];return{p:p,v:o?o.value:'',x:o?+o.dataset.x:0,q:Math.max(1,Math.min(999,parseInt($('dqty').value,10)||1))}}
+function price(){var c=picked();$('dprice').textContent=rp((c.p.price+c.x)*c.q)}
+function order(go){var c=picked();for(var i=0;i<c.q;i++)add(c.p,c.v,c.x);if(go)showCart();else $('dlg').close()}
+function sub(){return cart.reduce(function(a,c){return a+c.p*c.q},0)}
+function showCart(){ship=0;geo=null;open_('<h2>Keranjang</h2>'+(cart.length?cart.map(function(c,i){return'<div class="row"><span>'+esc(c.n)+'<br>'+rp(c.p*c.q)+'</span><span><button class="alt" data-q="-1" data-i="'+i+'" aria-label="Kurangi">−</button> '+c.q+' <button class="alt" data-q="1" data-i="'+i+'" aria-label="Tambah">+</button></span></div>'}).join('')+
+'<form id="order"><label>Nama<input name="nama" required="required"></label><label>Nomor HP<input name="hp" type="tel" required="required"></label><label>Pengiriman<select name="jenis" id="jenis"><option value="Delivery">Diantar</option><option value="Takeaway">Ambil sendiri</option></select></label><label>Alamat<textarea name="alamat"></textarea></label><button type="button" class="alt" id="loc">Hitung ongkir dari lokasi saya</button><label>Pembayaran<select name="bayar"><option>Transfer bank</option><option>QRIS</option><option>COD</option></select></label><h3 id="total"></h3><button>Kirim pesanan ke WhatsApp</button></form>':'<p>Keranjang masih kosong. Pilih produk dulu.</p>'));total()}
+function total(){if($('total'))$('total').textContent='Total '+rp(sub()+ship)+(ship?' (ongkir '+rp(ship)+')':'')}
+function locate(){if(!navigator.geolocation)return toast('Lokasi tidak tersedia');navigator.geolocation.getCurrentPosition(function(g){var s=D.set,r=Math.PI/180,a=g.coords.latitude,o=g.coords.longitude,h=Math.pow(Math.sin((a-s.lat)*r/2),2)+Math.cos(a*r)*Math.cos(s.lat*r)*Math.pow(Math.sin((o-s.lng)*r/2),2),km=12742*Math.asin(Math.sqrt(h));ship=Math.max(+s.min,Math.ceil(km*s.km/500)*500);geo={lat:a,lng:o};total();toast('Jarak sekitar '+km.toFixed(1)+' km')},function(){toast('Izinkan akses lokasi, lalu coba lagi')})}
+function send(f){if(!isOpen())return toast('Toko sedang tutup');var v=Object.fromEntries(new FormData(f)),s=D.set;
+if(v.jenis==='Delivery'&&!v.alamat.trim())return toast('Isi alamat pengantaran');if(v.jenis!=='Delivery'){ship=0;geo=null}
+var o=Object.assign(v,{id:'INV'+Date.now(),waktu:new Date().toLocaleString('id-ID'),items:cart.map(function(c){return c.q+'x '+c.n+' = '+rp(c.q*c.p)}).join('\n'),total:sub()+ship,lokasi:geo?'https://maps.google.com/?q='+geo.lat+','+geo.lng:''});
+var pay=o.bayar==='COD'?'Siapkan uang tunai.':o.bayar==='QRIS'?(s.qris||'Minta kode QRIS ke admin.'):s.bank;
+var m='*Pesanan '+o.id+'*\nNama: '+o.nama+'\nHP: '+o.hp+'\n'+o.jenis+(o.alamat?': '+o.alamat:'')+(o.lokasi?'\nLokasi: '+o.lokasi:'')+'\n\n'+o.items+(ship?'\nOngkir: '+rp(ship):o.jenis==='Delivery'?'\nOngkir: dikonfirmasi admin':'')+'\n*Total: '+rp(o.total)+'*\n\nBayar: '+o.bayar+'\n'+pay;
+var url='https://wa.me/'+s.wa+'?text='+encodeURIComponent(m);window.open(url,'_blank');
+if(SHEET_URL)fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({a:'order',o:o})}).catch(function(){});
+cart=[];count();open_('<h2>Pesanan siap dikirim</h2><p>Tekan Kirim di WhatsApp untuk menyelesaikan.</p><p><a href="'+esc(url)+'" target="_blank">Buka WhatsApp</a></p>')}
+document.addEventListener('click',function(e){var card=e.target.closest('.item');if(card)return detail(card.dataset.id);var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+if(d.act)order(d.act==='order');else if(d.cat){cat=d.cat;render()}else if(d.q){var c=cart[d.i];c.q+=+d.q;if(c.q<1)cart.splice(d.i,1);count();showCart()}
+else if(b.id==='bCart')showCart();else if(b.id==='x')$('dlg').close();else if(b.id==='loc')locate();
+else if(b.id==='bMore')$('fabMenu').classList.toggle('on');else if(b.id==='bWa')window.open('https://wa.me/'+D.set.wa,'_blank');
+else if(b.id==='bTop'){if(window.lenis)lenis.scrollTo(0);else scrollTo(0,0)}
+else if(b.id==='shop'){if(window.lenis)lenis.scrollTo('#chips',{offset:-80});else $('chips').scrollIntoView()}});
+document.addEventListener('submit',function(e){e.preventDefault();if(e.target.id==='order')send(e.target)});
+document.addEventListener('change',function(e){if(e.target.id==='jenis'&&e.target.value!=='Delivery'){ship=0;geo=null;total()}});
+$('q').addEventListener('input',grid);
+$('dlg').addEventListener('input',function(e){if(e.target.id==='dqty'||e.target.id==='dvar')price()});
+if(window.Lenis){window.lenis=new Lenis();requestAnimationFrame(function f(t){lenis.raf(t);requestAnimationFrame(f)})}
+$('grid').innerHTML=new Array(9).join('<div class="sk"></div>');
+new Promise(function(r){setTimeout(r,500)}).then(function(){D=DATA;opened=isOpen();cart=cart.filter(function(c){return c.id})}).then(function(){render();if(window.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches){gsap.from('.hero h1',{y:40,opacity:0,duration:.8});gsap.from('.item',{y:24,opacity:0,stagger:.05,clearProps:'all'})}});
+</script>
+</body>
+</html>

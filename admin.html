@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin Toko</title>
+<style>
+:root{color-scheme:light;--bg:#f2f4ef;--card:#fff;--ink:#14201a;--line:#dde3da;--pine:#0f4d37}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1713;--card:#18231d;--ink:#eef4ee;--line:#2b3a31;--pine:#2c7a5a}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+input,select,button{font:inherit;width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0}
+button{background:var(--pine);color:#fff;border:0;cursor:pointer}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>Admin Pesanan</h1>
+<p id="msg" role="status"></p>
+<form id="login"><input id="pin" type="password" placeholder="PIN admin" aria-label="PIN admin" autocomplete="current-password"><button>Masuk</button></form>
+<div id="panel" hidden>
+<button id="reload">Muat ulang</button><button id="out">Keluar</button>
+<div class="card" id="sum"></div>
+<select id="filter" aria-label="Filter status"><option value="">Semua status</option></select>
+<div id="list"></div>
+</div>
+<script>
+var SHEET_URL=''; // URL Web App, sama dengan yang di index.html
+var ST=['Baru','Dibayar','Diproses','Selesai','Batal'],orders=[],pin='';
+function $(i){return document.getElementById(i)}
+function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function api(o){if(!SHEET_URL)return Promise.reject(Error('SHEET_URL belum diisi di admin.html'));o.pin=pin;
+return fetch(SHEET_URL,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(r){if(r.error)throw Error(r.error);return r})}
+function say(t){$('msg').textContent=t}
+function load(){say('Memuat...');return api({a:'list'}).then(function(r){orders=r.orders;say('');$('login').hidden=true;$('panel').hidden=false;draw()}).catch(function(e){say(e.message)})}
+function draw(){var ok=orders.filter(function(o){return o.status!=='Batal'});
+$('sum').textContent=orders.length+' pesanan, '+orders.filter(function(o){return o.status==='Baru'}).length+' baru\nNilai (tanpa Batal): Rp'+ok.reduce(function(a,o){return a+(+o.total||0)},0).toLocaleString('id-ID');
+$('list').textContent='';var f=$('filter').value;
+orders.filter(function(o){return !f||o.status===f}).forEach(function(o){
+var c=el('div',[o.id,o.waktu,o.nama+' / '+o.hp,o.jenis+' '+o.alamat,o.lokasi,o.items,'Total Rp'+(+o.total||0).toLocaleString('id-ID')+' - '+o.bayar].filter(Boolean).join('\n'),'card'),s=document.createElement('select');
+s.setAttribute('aria-label','Status '+o.id);ST.forEach(function(x){s.add(new Option(x,x,false,x===o.status))});
+s.onchange=function(){var v=s.value;say('Menyimpan...');api({a:'status',id:o.id,status:v}).then(function(){o.status=v;say('Status tersimpan');draw()}).catch(function(e){s.value=o.status;say(e.message)})};
+c.appendChild(s);$('list').appendChild(c)})}
+ST.forEach(function(x){$('filter').add(new Option(x,x))});
+$('filter').onchange=draw;$('reload').onclick=load;$('out').onclick=function(){location.reload()};
+$('login').onsubmit=function(e){e.preventDefault();pin=$('pin').value;load()};
+</script>
+</body>
+</html>
